@@ -2,11 +2,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 A = Path('./assets')
 Q = Path('.')
-SKINS = [A] + [Q/'skins'/k for k in ('black','darkgrey','grey','Turtle','Ana','Mercy','TortoiseShell_Ana','TortoiseShell_Dark','TortoiseShell_Light','Orange','Raccoon','Pigeon')]
 rc = ['1 ICON "qat.ico"']
-for s_,d in enumerate(SKINS):
-    rc += [f'F{s_}_{f.stem} RCDATA "{f}"' for f in sorted((d/'frames').glob('*.png'))]
-    rc += [f'P{s_}_{i} RCDATA "{f}"' for i,f in enumerate(sorted((d/'poses').glob('*.png')))]
+rc += [f'F0_{f.stem} RCDATA "{f}"' for f in sorted((A/'frames').glob('*.png'))]
+rc += [f'P0_{i} RCDATA "{f}"' for i,f in enumerate(sorted((A/'poses').glob('*.png')))]
 Path('qat.rc').write_text('\n'.join(rc)+'\n')
 PT = [f.stem.replace('_',' ').capitalize() for f in sorted((A/'poses').glob('*.png'))]
 EN = dict(acenar='Waving',amor='Love',andar='Walk',brilho='Sparkle',caixa='Box',cansado='Tired',choro='Crying',

@@ -12,7 +12,8 @@ if len(sys.argv)>1:
                 Turtle=(253,236,218,255), Ana=(44,44,62,255), Mercy=(253,242,236,255),
                 TortoiseShell_Ana=(45,45,62,255), TortoiseShell_Dark=(112,76,56,255),
                 TortoiseShell_Light=(253,232,214,255), Orange=(253,224,192,255),
-                Raccoon=(84,73,70,255), Pigeon=(108,112,128,255))[k]
+                Raccoon=(84,73,70,255), Pigeon=(108,112,128,255), Viki=(255,255,255,255), Capybara=(176,112,66,255),
+                Frog=(146,200,88,255), German_Shepherd=(205,146,86,255))[k]
     OLHOS = [(508,130),(573,130)]
 sheet = np.array(Image.open(FICH).convert('RGBA'))
 if sheet[...,3].min() > 250:          # fundo branco/xadrez desenhado: remover
@@ -36,7 +37,7 @@ if sheet[...,3].min() > 250:          # fundo branco/xadrez desenhado: remover
         claro_cor = anel & (sat >= 30) & (c.min(2) > 150)
         sheet[...,3][claro_cor] = 0
         zona |= cinza | claro_cor
-if sys.argv[1:] and sys.argv[1] in ("darkgrey","grey","Ana","Mercy","Pigeon"):
+if sys.argv[1:] and sys.argv[1] in ("darkgrey","grey","Ana","Mercy","Pigeon","Capybara","Frog","German_Shepherd"):
     for x in (187, 359, 556): sheet[640:795, x-1:x+2] = 0
 lab, n = nd.label(nd.binary_dilation(sheet[..., 3] > 40, iterations=1 if OLHOS else 2))
 boxes = nd.find_objects(lab)
@@ -74,6 +75,9 @@ poses, origem = {}, {}
 Path(f'{OUT}/poses').mkdir(parents=True, exist_ok=True)
 for nome, ids in dono.items():
     m = np.isin(lab, ids); a = sheet.copy(); a[~m] = 0
+    if nome=='amor':                   # tira o "?" azul do vizinho
+        azul = (a[...,2].astype(int)-a[...,0] > 60) & (a[...,3] > 0)
+        azul = nd.binary_dilation(azul, iterations=4); azul[:, :590] = False; a[azul] = 0
     im = Image.fromarray(a); origem[nome] = im.getbbox(); im = im.crop(origem[nome]); im.save(f'{OUT}/poses/{nome}.png'); poses[nome] = im
 
 def fechar_olhos(im):

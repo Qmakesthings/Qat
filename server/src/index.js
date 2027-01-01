@@ -31,7 +31,7 @@ export class Sala extends DurableObject {
     for (const velho of this.ctx.getWebSockets(id)) velho.close(4000, "ligado noutro sítio");
     const [cliente, servidor] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(servidor, [id]);
-    servidor.serializeAttachment({ id, amigos: [], e: "idle", skin: "original", m: 0, h: 0 });
+    servidor.serializeAttachment({ id, amigos: [], e: "idle", skin: "original", m: 0, h: 0, z: 50 });
     return new Response(null, { status: 101, webSocket: cliente });
   }
 
@@ -51,7 +51,7 @@ export class Sala extends DurableObject {
   }
 
   aviso(a, online = true) {
-    return { t: "amigo", codigo: a.id, online, e: a.e, skin: a.skin, m: a.m || 0, h: a.h || 0 };
+    return { t: "amigo", codigo: a.id, online, e: a.e, skin: a.skin, m: a.m || 0, h: a.h || 0, z: a.z || 50 };
   }
 
   webSocketMessage(ws, texto) {
@@ -73,9 +73,11 @@ export class Sala extends DurableObject {
     } else if (m.t === "estado" && ESTADOS.includes(m.e) && SKIN.test(m.skin || "")) {
       const musica = m.m === 1 ? 1 : 0;
       const humor = [0, 1, 2, 3].includes(m.h) ? m.h : 0;
-      if (m.e === eu.e && m.skin === eu.skin && musica === eu.m && humor === eu.h) return;
+      const tamanho = [25, 50, 75, 100].includes(m.z) ? m.z : 50;
+      if (m.e === eu.e && m.skin === eu.skin && musica === eu.m && humor === eu.h && tamanho === eu.z) return;
       eu.m = musica;
       eu.h = humor;
+      eu.z = tamanho;
       eu.e = m.e;
       eu.skin = m.skin;
       ws.serializeAttachment(eu);
